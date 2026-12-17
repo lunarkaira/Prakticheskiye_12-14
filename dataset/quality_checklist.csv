@@ -1,0 +1,11 @@
+check,description,status
+data_normalization,Проверка и нормализация входных данных,DONE
+computed,Сложные выражения вынесены из шаблонов,DONE
+props,Отсутствуют мутации props,DONE
+keys,Используются устойчивые ключи элементов,DONE
+composable,Повторяемая логика вынесена в composable,DONE
+tests,Добавлены автоматизированные проверки,DONE
+lint,Настроен статический анализ,DONE
+build,Production-сборка проходит,DONE
+performance,Проведены замеры производительности,DONE
+documentation,Результаты описаны в документации,DONE
