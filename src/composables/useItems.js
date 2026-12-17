@@ -1,4 +1,5 @@
 import { ref, computed, onMounted } from 'vue'
+import { normalizeItems, filterItems } from '../utils/itemUtils.js'
 
 export function useItems(itemsData, uiStates) {
   const items = ref([])
@@ -9,55 +10,22 @@ export function useItems(itemsData, uiStates) {
   const searchQuery = ref('')
   const formError = ref('')
 
-  const visibleItems = computed(() => {
-    const query = searchQuery.value.trim().toLowerCase()
-
-    return items.value.filter(item => {
-      const matchesFilter =
-        selectedFilter.value === 'all' ||
-        item.status === selectedFilter.value
-
-      const matchesSearch =
-        item.title.toLowerCase().includes(query) ||
-        item.description.toLowerCase().includes(query) ||
-        item.category.toLowerCase().includes(query)
-
-      return matchesFilter && matchesSearch
-    })
-  })
+  const visibleItems = computed(() =>
+    filterItems(items.value, searchQuery.value, selectedFilter.value)
+  )
 
   const completedCount = computed(() =>
     items.value.filter(item => item.status === 'completed').length
   )
 
-  function loadItems() {
+  async function loadItems() {
     try {
-      if (!Array.isArray(itemsData)) {
-        throw new Error('Invalid items data')
-      }
-
-      items.value = itemsData
-        .filter(item => item && typeof item === 'object')
-        .map(item => ({
-          ...item,
-          title: typeof item.title === 'string' && item.title.trim()
-            ? item.title.trim()
-            : 'Без названия',
-          description: typeof item.description === 'string'
-            ? item.description
-            : '',
-          category: typeof item.category === 'string' && item.category.trim()
-            ? item.category.trim()
-            : 'Без категории',
-          status: item.status === 'completed'
-            ? 'completed'
-            : 'active'
-        }))
-
+      loading.value = true
       error.value = ''
+      items.value = normalizeItems(itemsData)
     } catch (err) {
-      items.value = []
-      error.value = uiStates.error
+      error.value = 'Не удалось загрузить задачи'
+      console.error(err)
     } finally {
       loading.value = false
     }
