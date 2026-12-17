@@ -1,0 +1,14 @@
+[
+  {
+    "value": "all",
+    "label": "Все задачи"
+  },
+  {
+    "value": "active",
+    "label": "Активные"
+  },
+  {
+    "value": "completed",
+    "label": "Выполненные"
+  }
+]
