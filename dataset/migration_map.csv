@@ -1,0 +1,10 @@
+component,options_api,composition_api,description
+App.vue,data(),ref()/reactive(),Перенос реактивного состояния приложения
+App.vue,computed,computed(),Перенос вычисляемого списка задач
+App.vue,mounted(),onMounted(),Перенос логики инициализации
+App.vue,methods,functions,Перенос методов обработки действий пользователя
+FilterPanel.vue,props,defineProps(),Передача параметров фильтрации
+FilterPanel.vue,emits,defineEmits(),Передача событий фильтрации
+ItemList.vue,computed,computed(),Отображение отфильтрованных задач
+ItemCard.vue,props,defineProps(),Передача данных отдельной задачи
+ItemCard.vue,emits,defineEmits(),Передача события изменения статуса
