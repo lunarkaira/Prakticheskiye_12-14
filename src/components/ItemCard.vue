@@ -6,18 +6,19 @@
       <span class="category">{{ item.category }}</span>
     </div>
 
-    <button @click="$emit('toggle', item.id)">
+    <button @click="emit('toggle', item.id)">
       {{ item.status === 'active' ? 'Выполнено' : 'Вернуть' }}
     </button>
   </div>
 </template>
 
-<script>
-export default {
-  name: 'ItemCard',
-  props: {
-    item: Object
-  },
-  emits: ['toggle']
-}
+<script setup>
+defineProps({
+  item: {
+    type: Object,
+    required: true
+  }
+})
+
+const emit = defineEmits(['toggle'])
 </script>

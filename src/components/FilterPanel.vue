@@ -1,15 +1,15 @@
 <template>
   <div class="filter-panel">
     <input
-      v-model="search"
+      :value="searchQuery"
       type="text"
       placeholder="Поиск задач..."
-      @input="$emit('search', search)"
+      @input="emit('search', $event.target.value)"
     />
 
     <select
       :value="selectedFilter"
-      @change="$emit('filter', $event.target.value)"
+      @change="emit('filter', $event.target.value)"
     >
       <option
         v-for="filter in filters"
@@ -22,18 +22,21 @@
   </div>
 </template>
 
-<script>
-export default {
-  name: 'FilterPanel',
-  props: {
-    filters: Array,
-    selectedFilter: String
+<script setup>
+defineProps({
+  filters: {
+    type: Array,
+    default: () => []
   },
-  data() {
-    return {
-      search: ''
-    }
+  selectedFilter: {
+    type: String,
+    default: 'all'
   },
-  emits: ['search', 'filter']
-}
+  searchQuery: {
+    type: String,
+    default: ''
+  }
+})
+
+const emit = defineEmits(['search', 'filter'])
 </script>

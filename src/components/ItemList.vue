@@ -4,7 +4,7 @@
       v-for="item in items"
       :key="item.id"
       :item="item"
-      @toggle="$emit('toggle', $event)"
+      @toggle="emit('toggle', $event)"
     />
 
     <p v-if="items.length === 0" class="empty">
@@ -13,18 +13,19 @@
   </div>
 </template>
 
-<script>
+<script setup>
 import ItemCard from './ItemCard.vue'
 
-export default {
-  name: 'ItemList',
-  components: {
-    ItemCard
+defineProps({
+  items: {
+    type: Array,
+    default: () => []
   },
-  props: {
-    items: Array,
-    emptyMessage: String
-  },
-  emits: ['toggle']
-}
+  emptyMessage: {
+    type: String,
+    default: 'Задач пока нет'
+  }
+})
+
+const emit = defineEmits(['toggle'])
 </script>
