@@ -16,21 +16,11 @@
     <section class="form-section">
       <h2>Новая задача</h2>
 
-      <form @submit.prevent="addItem">
+      <form @submit.prevent="handleAddItem">
         <input
           v-model="newTitle"
           type="text"
           placeholder="Название задачи"
-        />
-
-        <p v-if="formError" class="error">
-          {{ formError }}
-        </p>
-
-        <input
-          v-model="newDescription"
-          type="text"
-          placeholder="Описание задачи"
         />
 
         <input
@@ -41,6 +31,8 @@
 
         <button type="submit">Добавить задачу</button>
       </form>
+
+      <p v-if="formError" class="error">{{ formError }}</p>
     </section>
 
     <section class="tasks-section">
@@ -52,6 +44,7 @@
       <FilterPanel
         :filters="filters"
         :selected-filter="selectedFilter"
+        :search-query="searchQuery"
         @search="searchQuery = $event"
         @filter="selectedFilter = $event"
       />
@@ -76,12 +69,14 @@
     </section>
 
     <footer>
-      Практическая работа №12 · Vue 3 · Options API
+      Практическая работа №13 · Vue 3 · Composition API
     </footer>
   </main>
 </template>
 
-<script>
+<script setup>
+import { ref } from 'vue'
+
 import itemsData from './data/items.json'
 import filtersData from './data/filters.json'
 import uiStates from './data/ui_states.json'
@@ -89,118 +84,32 @@ import uiStates from './data/ui_states.json'
 import FilterPanel from './components/FilterPanel.vue'
 import ItemList from './components/ItemList.vue'
 
-export default {
-  name: 'App',
+import { useItems } from './composables/useItems'
 
-  components: {
-    FilterPanel,
-    ItemList
-  },
+const filters = filtersData
 
-  data() {
-    return {
-      items: [],
-      filters: filtersData,
-      uiStates,
-      selectedFilter: 'all',
-      searchQuery: '',
-      loading: true,
-      error: '',
-      newTitle: '',
-      newDescription: '',
-      newCategory: '',
-      formError: ''
-    }
-  },
+const newTitle = ref('')
+const newCategory = ref('')
 
-  computed: {
-    visibleItems() {
-      const query = this.searchQuery.trim().toLowerCase()
+const {
+  items,
+  loading,
+  error,
+  selectedFilter,
+  searchQuery,
+  formError,
+  visibleItems,
+  completedCount,
+  toggleItem,
+  addItem
+} = useItems(itemsData, uiStates)
 
-      return this.items.filter(item => {
-        const matchesFilter =
-          this.selectedFilter === 'all' ||
-          item.status === this.selectedFilter
+function handleAddItem() {
+  const added = addItem(newTitle.value, newCategory.value)
 
-        const matchesSearch =
-          item.title.toLowerCase().includes(query) ||
-          (item.description || '').toLowerCase().includes(query) ||
-          (item.category || '').toLowerCase().includes(query)
-
-        return matchesFilter && matchesSearch
-      })
-    },
-
-    completedCount() {
-      return this.items.filter(
-        item => item.status === 'completed'
-      ).length
-    }
-  },
-
-  mounted() {
-    this.loadItems()
-  },
-
-  methods: {
-    loadItems() {
-      try {
-        this.items = itemsData.map(item => ({
-          ...item,
-          title: item.title || 'Без названия',
-          description: item.description || '',
-          category: item.category || 'Без категории',
-          status: item.status === 'completed'
-            ? 'completed'
-            : 'active'
-        }))
-
-        this.error = ''
-      } catch (err) {
-        this.error = this.uiStates.error
-      } finally {
-        this.loading = false
-      }
-    },
-
-    toggleItem(id) {
-      this.items = this.items.map(item => {
-        if (item.id === id) {
-          return {
-            ...item,
-            status: item.status === 'active'
-              ? 'completed'
-              : 'active'
-          }
-        }
-
-        return item
-      })
-    },
-
-    addItem() {
-      if (!this.newTitle.trim()) {
-        this.formError = 'Введите название задачи'
-        return
-      }
-
-      const newItem = {
-        id: Date.now(),
-        title: this.newTitle.trim(),
-        description: this.newDescription.trim(),
-        category: this.newCategory.trim() || 'Без категории',
-        status: 'active'
-      }
-
-      this.items.push(newItem)
-
-      this.newTitle = ''
-      this.newDescription = ''
-      this.newCategory = ''
-      this.formError = ''
-      this.selectedFilter = 'all'
-      this.searchQuery = ''
-    }
+  if (added) {
+    newTitle.value = ''
+    newCategory.value = ''
   }
 }
 </script>
